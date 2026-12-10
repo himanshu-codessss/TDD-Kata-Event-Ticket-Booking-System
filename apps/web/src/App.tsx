@@ -121,6 +121,26 @@ function App() {
     if (page === "bookings") void loadBookings();
   }, [page, loadBookings]);
 
+  useEffect(() => {
+    const targets = document.querySelectorAll<HTMLElement>(".scroll-reveal:not(.is-visible)");
+    if (typeof IntersectionObserver === "undefined") {
+      targets.forEach((target) => target.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [events.length, loading, page]);
+
   function showToast(message: string) {
     setToast(message);
     window.setTimeout(() => setToast(""), 3800);
@@ -257,15 +277,21 @@ function App() {
               <div className="hero-decoration">A</div>
             </section>
 
-            <section className="trust-strip" aria-label="Our promise">
+            <section className="trust-strip scroll-reveal" aria-label="Our promise">
               <span><Check size={15} /> Real events, real people</span>
               <span><Check size={15} /> Booking in a few clicks</span>
               <span><Check size={15} /> Your next story starts here</span>
               <span className="strip-aside">GOOD PLANS. BETTER MEMORIES.</span>
             </section>
 
+            <div className="city-ticker" aria-label="Find your people, stay for the music, make a night of it">
+              <div className="ticker-track" aria-hidden="true">
+                <span>FIND YOUR PEOPLE</span><Sparkles size={13} /><span>STAY FOR THE MUSIC</span><Sparkles size={13} /><span>MAKE A NIGHT OF IT</span><Sparkles size={13} /><span>FIND YOUR PEOPLE</span><Sparkles size={13} /><span>STAY FOR THE MUSIC</span><Sparkles size={13} /><span>MAKE A NIGHT OF IT</span><Sparkles size={13} />
+              </div>
+            </div>
+
             <section className="events-section" id="events">
-              <div className="section-heading">
+              <div className="section-heading scroll-reveal">
                 <div>
                   <div className="eyebrow section-eyebrow"><span className="eyebrow-dot" /> AROUND THE CORNER</div>
                   <h2>Find your people.</h2>
@@ -273,11 +299,11 @@ function App() {
                 </div>
                 <a className="text-link" href="#all-events">Explore all events <ArrowDownRight size={16} /></a>
               </div>
-              <div className="featured-collection">
+              <div className="featured-collection scroll-reveal">
                 <div className="collection-note"><Compass size={16} /><span>CURATED FOR YOUR CITY</span></div>
                 <span className="collection-count">{events.length.toString().padStart(2, "0")} <span>GOOD PLANS</span></span>
               </div>
-              <div className="filter-toolbar" id="all-events">
+              <div className="filter-toolbar scroll-reveal" id="all-events">
                 <label className="search-field">
                   <Search size={17} />
                   <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Artist, event or venue" aria-label="Search events" />
@@ -326,7 +352,7 @@ function App() {
               <div className="browse-footer"><span>THAT’S THE LINE-UP FOR NOW</span><span className="browse-footer-line" /><span>MADE FOR YOUR MOMENTS</span></div>
             </section>
 
-            <section className="manifesto" id="about">
+            <section className="manifesto scroll-reveal" id="about">
               <div className="manifesto-mark"><Sparkles size={21} /></div>
               <div>
                 <div className="eyebrow">A LITTLE MORE LIFE, PLEASE</div>
@@ -382,7 +408,7 @@ function App() {
 
 function EventCard({ event, index, onBook, canBook }: { event: EventItem; index: number; onBook: () => void; canBook: boolean }) {
   return (
-    <article className="event-card" style={{ animationDelay: `${index * 65}ms` }}>
+    <article className="event-card scroll-reveal" style={{ transitionDelay: `${Math.min(index * 70, 350)}ms` }}>
       <div className="event-art" style={{ backgroundImage: `linear-gradient(180deg,rgba(0,0,0,.03) 20%,rgba(0,0,0,.68) 100%),url("${imageUrl(event.category)}")` }}>
         <span className="event-category">{event.category}</span>
         <button className="save-event" onClick={onBook} aria-label={`Book ${event.name}`}><ArrowUpRight size={17} /></button>

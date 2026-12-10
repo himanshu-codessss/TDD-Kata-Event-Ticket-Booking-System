@@ -9,6 +9,7 @@
 ## What’s inside
 
 - **A considered, responsive experience** — mobile-friendly event discovery, category and text search, price filtering, event details, booking and ticket management.
+- **Motion with intent** — animated ambient lighting, editorial hero and marquee, reveal-on-scroll sections, and tactile hover states; operating-system reduced-motion preferences are respected.
 - **Complete account flows** — registration and login with signed, expiring JWTs; users can only see and cancel their own bookings.
 - **An organiser studio** — admins can create, edit, and delete events, prevent duplicate event codes, and add inventory.
 - **Reliable booking rules** — validated ticket quantities, atomic seat decrement/restore, booking-time price snapshots, event-start cutoffs, and explicit error responses.
