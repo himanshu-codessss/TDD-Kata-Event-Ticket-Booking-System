@@ -1,22 +1,64 @@
-# Afterglow — Event Ticket Booking
+# Afterglow — Event discovery and ticket booking
 
-**Good plans. Better memories.** Afterglow is a full-stack event discovery and ticket booking app built around an editorial, dark-mode visual identity. Browse a curated line-up, filter events, reserve seats, and keep track of upcoming plans. Organisers get a separate studio for managing events and inventory.
+**Good plans. Better memories.**
+
+Hello, I’m **Himanshu**, a B.Tech Computer Science and Engineering student at **KL University**. I built Afterglow as a full-stack project to make it easier to find local events, book tickets, and manage event listings.
+
+The app is designed around a simple idea: spend less time searching and more time enjoying the event. You can browse a curated selection, search and filter by category, price, or date, book tickets, and manage your bookings. Organisers have a separate studio for managing events and seat availability.
+
+## A quick look
 
 ![Afterglow event discovery page](./screenshots/event-discovery.png)
 
-![Afterglow responsive mobile layout](./screenshots/event-discovery-mobile.png)
+![Afterglow mobile layout](./screenshots/event-discovery-mobile.png)
 
-## What’s inside
+## Try the demo
 
-- **A considered, responsive experience** — mobile-friendly event discovery, category and text search, price filtering, event details, booking and ticket management.
-- **Motion with intent** — animated ambient lighting, editorial hero and marquee, reveal-on-scroll sections, and tactile hover states; operating-system reduced-motion preferences are respected.
-- **Complete account flows** — registration and login with signed, expiring JWTs; users can only see and cancel their own bookings.
-- **An organiser studio** — admins can create, edit, and delete events, prevent duplicate event codes, and add inventory.
-- **Reliable booking rules** — validated ticket quantities, atomic seat decrement/restore, booking-time price snapshots, event-start cutoffs, and explicit error responses.
-- **Persistent storage** — SQLite database on disk (not an in-memory application database), created and seeded on first run.
-- **Meaningful API tests** — integration coverage for authentication, access control, search, inventory, booking, cancellation, and event management.
+The project includes sample events and a local administrator account so a reviewer can explore the full flow.
 
-## Run locally
+1. Follow the [local setup](#run-it-on-your-computer) instructions and start the app.
+2. Open [http://localhost:5173](http://localhost:5173).
+3. Use these credentials to sign in and open **Studio**:
+
+   | | Local demo value |
+   |---|---|
+   | Email | `admin@afterglow.local` |
+   | Password | `AfterglowDemo123!` |
+
+These are **demo-only credentials for a local copy** of the project. They are public by design and must never be used for a deployed or production system. The project is not currently deployed.
+
+To try the attendee experience, sign out and create an account from the app. You can then book a ticket and find it under **My tickets**.
+
+## What you can do
+
+- **Discover events:** Browse concerts, conferences, sports, theatre, comedy, and nightlife.
+- **Find a good fit:** Search by event or venue and filter by category, date, and ticket price.
+- **Book with confidence:** Reserve tickets, see your booking details, and cancel an eligible upcoming booking.
+- **Manage events:** Admins can add, edit, and remove events and update seat inventory.
+- **Use it on different screens:** The layout adapts to mobile and desktop, and respects reduced-motion preferences.
+
+## How it works
+
+The web app is built with **React, TypeScript, and Vite**. It talks to an **Express** API that validates requests, authenticates users with signed JWTs, and stores users, events, and bookings in **SQLite**. Passwords are hashed with **bcrypt**.
+
+Booking and cancellation update ticket inventory and booking records together in database transactions. The API also checks access permissions, prevents duplicate event codes, rejects invalid ticket quantities, and prevents bookings after an event starts.
+
+### Main parts of the project
+
+```text
+apps/
+  api/
+    src/app.ts          API routes, validation, authentication, and booking rules
+    src/database.ts     SQLite schema and local demo data
+    test/api.test.ts    API integration tests
+  web/
+    src/App.tsx         Event discovery, account, booking, and organiser flows
+    src/api.ts          Typed API client and frontend models
+    src/styles.css      Responsive styles and visual design
+screenshots/            Desktop and mobile previews
+```
+
+## Run it on your computer
 
 ### Requirements
 
@@ -25,119 +67,56 @@
 
 ### Setup
 
-From the project root:
+From the project folder in PowerShell:
 
 ```powershell
 npm install
 Copy-Item apps\api\.env.example apps\api\.env
 Copy-Item apps\web\.env.example apps\web\.env.local
-```
-
-Set a unique, long `JWT_SECRET` in `apps\api\.env` before using this outside a local demo. The default example is only a placeholder.
-
-Start the API and frontend together:
-
-```powershell
 npm run dev
 ```
 
-- Web app: <http://localhost:5173>
-- API: <http://localhost:4000>
-- Health check: <http://localhost:4000/api/health>
+Then open:
 
-The API creates `apps\api\data\afterglow.sqlite` and seeds six sample events plus a demo administrator the first time it starts. The database file is git-ignored and retains events, accounts, bookings, and inventory across restarts.
+- Web app: [http://localhost:5173](http://localhost:5173)
+- API health check: [http://localhost:4000/api/health](http://localhost:4000/api/health)
 
-### Demo administrator
+The API creates and seeds `apps\api\data\afterglow.sqlite` on first run. The database is local and is excluded from Git.
 
-- Email: `admin@afterglow.local`
-- Password: `AfterglowDemo123!`
+For any deployment, set a unique `JWT_SECRET` of at least 32 characters, use a production database and HTTPS, and replace the demo administrator account and password. The example environment files are for local development only.
 
-Use the **Studio** control after signing in to manage events and seats. Replace/remove this demo account and password before any deployment.
+## Tests and build
 
-### Useful commands
+Run these commands from the project folder:
 
 ```powershell
-npm run test
+npm test
 npm run build
-npm run dev --workspace=@afterglow/api
-npm run dev --workspace=@afterglow/web
 ```
 
-`npm run test` runs the API integration suite. `npm run build` type-checks and builds both workspaces.
+The API integration tests cover authentication, access control, event search and management, ticket booking, cancellation, and inventory rules. The build checks and builds both the API and web app.
 
-## API overview
+## API at a glance
 
-All routes are prefixed with `/api`. Protected routes use `Authorization: Bearer <token>`. Event dates are ISO 8601 timestamps.
+API routes use the `/api` prefix. Protected routes require a bearer token.
 
-| Method | Route | Access | Purpose |
+| Method | Route | Access | What it does |
 |---|---|---|---|
 | `POST` | `/auth/register` | Public | Create an attendee account |
-| `POST` | `/auth/login` | Public | Sign in and receive a JWT |
+| `POST` | `/auth/login` | Public | Sign in |
 | `GET` | `/events` | Public | List upcoming events |
-| `GET` | `/events/search` | Public | Filter by `q`, `category`, `from`, `to`, `minPrice`, `maxPrice` |
+| `GET` | `/events/search` | Public | Search and filter events |
 | `POST` | `/events` | Admin | Create an event |
-| `PUT` | `/events/:id` | Admin | Update event details |
+| `PUT` | `/events/:id` | Admin | Update an event |
 | `DELETE` | `/events/:id` | Admin | Delete an event without booking history |
-| `POST` | `/events/:id/book` | Attendee | Reserve `{ "tickets": 2 }` |
-| `POST` | `/events/:id/add-seats` | Admin | Add `{ "seats": 50 }` |
-| `GET` | `/bookings/me` | Attendee | List the signed-in user’s bookings |
-| `POST` | `/bookings/:id/cancel` | Owner | Cancel before the event starts |
+| `POST` | `/events/:id/book` | Attendee | Reserve tickets |
+| `GET` | `/bookings/me` | Attendee | View the signed-in user's bookings |
+| `POST` | `/bookings/:id/cancel` | Booking owner | Cancel an eligible booking |
 
-### Rules enforced by the API
+## A note on AI assistance
 
-- Event codes are unique, case-insensitively; duplicate create/update attempts return `409`.
-- Ticket counts must be whole numbers of at least one, and cannot exceed available seats. Booking inventory changes and record creation run in one SQLite transaction.
-- Past events cannot be booked. A cancellation is allowed only for the owner, while the event is still upcoming, and only once.
-- Cancellation updates booking status and returns the seats in one transaction. Events with booking history cannot be deleted, preserving ticket records.
-- Each booking stores the ticket count, confirmed/cancelled status, booking time, and total calculated from the ticket price at the time of booking.
-- Request bodies and search filters are validated; errors are returned as `{ "error": "..." }` with an appropriate HTTP status.
+I used GitHub Copilot in VS Code as a coding assistant while working on the project. It helped me explore the requirements, develop API and UI code, think through edge cases, and prepare documentation. I reviewed the changes and used tests and browser checks to verify the main flows. I remain responsible for the code and for understanding how the application works.
 
-## Project structure
+## Current scope
 
-```text
-apps/
-  api/
-    src/app.ts          Express routes, validation, authentication, and business rules
-    src/database.ts     SQLite schema, indexes, and local demo seed
-    test/api.test.ts    API integration tests
-  web/
-    src/App.tsx         React SPA, booking flows, and admin studio
-    src/api.ts          Typed API client and frontend models
-    src/styles.css      Responsive theme and component styling
-screenshots/
-prompts/
-```
-
-## Test report
-
-Run `npm test` from the root. The API suite uses a temporary SQLite file so test runs do not alter the local demo database.
-
-Latest local verification:
-
-```text
-API integration tests: 8 passed
-Production builds: API TypeScript build passed; React/Vite build passed
-Dependency audit: 0 vulnerabilities
-Browser smoke checks: registration → booking → cancellation with seat restoration; search filters; admin event create/edit/add-seats/delete
-```
-
-## My AI Usage
-
-I used **GitHub Copilot in VS Code (Copilot SDK)** as an AI coding assistant during this assessment. I asked it to help turn the requirements into an API and data model, draft the initial test-first backend coverage, implement the booking and authentication flows, and build the React interface. I also used it to diagnose TypeScript/build and dependency-audit findings and to prepare the setup and API documentation.
-
-AI accelerated the initial implementation and helped surface edge cases such as duplicate event codes, cancellation ownership, inventory consistency, and event-start cutoffs. I checked the generated changes against the requirements, ran the automated tests and production build, and exercised the customer booking/cancellation path in a browser. AI output still needs careful review: the tests and explicit business rules were useful checks, not a substitute for understanding or explaining the code.
-
-### Conversation history
-
-The assessment chat is represented in `prompts/Copilot-Session.txt`. This environment did not provide an unbounded raw chat-export operation; the available session-history view truncates long messages. Before submitting, export the complete original conversation from Copilot in VS Code and replace/append the file if the IDE offers the full transcript. Do not present a partial transcript as a complete tool export.
-
-## Git and submission
-
-This is a fresh local repository for the kata. The commit sequence documents the test-first specification and implementation. Each AI-assisted commit includes a Copilot co-author trailer. To share privately as a Git bundle after committing:
-
-```powershell
-git bundle create afterglow-event-booking.bundle --all
-git bundle verify afterglow-event-booking.bundle
-```
-
-To publish publicly, create a new public GitHub repository and push this repository’s branch. No deployment is configured; the app is ready to deploy once production secrets, database hosting/persistence, and an HTTPS origin are configured.
+Afterglow is a local demo project; it is not deployed. A production launch would need deployment configuration, production secrets, hosted persistent database storage, and a production-ready administrator provisioning process.

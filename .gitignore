@@ -5,3 +5,4 @@ data/
 apps/api/data/
 .env
 .DS_Store
+*.bundle
